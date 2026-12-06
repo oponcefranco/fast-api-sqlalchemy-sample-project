@@ -28,7 +28,9 @@ class Settings(BaseSettings):
 
     # .env also holds the MYSQL_* variables for the docker-compose MySQL container;
     # ignore keys this class doesn't define instead of failing on them.
-    model_config = SettingsConfigDict(env_file=".env", case_sensitive=True, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", case_sensitive=True, extra="ignore"
+    )
 
 
 @lru_cache()

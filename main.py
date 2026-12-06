@@ -4,11 +4,11 @@ from sqlalchemy import text
 from typing import List
 from contextlib import asynccontextmanager
 
-import models
 import schemas
 import crud
-from database import engine, get_db
+from database import get_db
 from config import get_settings
+from migrations import run_migrations
 
 settings = get_settings()
 
@@ -16,10 +16,10 @@ settings = get_settings()
 # Lifespan event handler
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Create tables
-    print("Creating database tables...")
-    models.Base.metadata.create_all(bind=engine)
-    print("Database tables created successfully!")
+    # Startup: create or update tables by applying Alembic migrations (alembic/versions)
+    print("Applying database migrations...")
+    run_migrations()
+    print("Database schema is up to date.")
     yield
     # Shutdown: Add cleanup code here if needed
     print("Shutting down...")

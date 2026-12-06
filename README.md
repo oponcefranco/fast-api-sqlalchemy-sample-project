@@ -55,8 +55,13 @@ This project showcases a complete CRUD application with user management and item
 ### Prerequisites
 
 - Python 3.11+
-- Docker and Docker Compose
+- Docker with Compose v2 (`docker compose`): Docker Desktop, [Colima](https://github.com/abiosoft/colima),
+  or any other Docker engine
 - Pipenv (or pip)
+
+> **Using Colima?** Start it before any `docker` command with `colima start`, and stop it
+> afterwards with `colima stop`. Keep the project under your home folder: Colima only shares
+> your home folder with containers by default.
 
 ### Installation
 
@@ -79,8 +84,12 @@ This project showcases a complete CRUD application with user management and item
 
 4. **Start MySQL database**
    ```bash
-   docker-compose up -d mysql
+   docker compose up -d mysql
+   docker compose ps    # wait until fastapi_mysql shows "(healthy)"
    ```
+   The container's MySQL is published on **`localhost:3307`** (not 3306), so it doesn't clash
+   with a MySQL server already running on your machine. `.env.example` sets `DB_PORT=3307`
+   to match.
 
 5. **Run the application**
    ```bash
@@ -88,6 +97,12 @@ This project showcases a complete CRUD application with user management and item
    ```
 
 The API will be available at `http://localhost:8000`
+
+6. **Stop the containers when you're done**
+   ```bash
+   docker compose down       # keeps the database volume
+   docker compose down -v    # also deletes the data
+   ```
 
 ## API Endpoints
 
@@ -204,8 +219,14 @@ The application uses environment variables for configuration:
 DB_USER=
 DB_PASSWORD=
 DB_HOST=localhost
-DB_PORT=3306
+DB_PORT=3307          # docker-compose publishes MySQL on 3307
 DB_NAME=fastapi_db
+
+# Docker MySQL container (read by docker-compose; the app ignores these)
+MYSQL_ROOT_PASSWORD=
+MYSQL_DATABASE=fastapi_db
+MYSQL_USER=
+MYSQL_PASSWORD=
 
 # Application
 APP_NAME='FastAPI MySQL App'
@@ -220,9 +241,19 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 ## Troubleshooting
 
 ### Database Connection Issues
-- Ensure MySQL container is running: `docker ps`
+- Ensure MySQL container is running and healthy: `docker compose ps`
 - Check database credentials in `.env`
-- Verify port 3306 is not in use
+- Verify port 3307 is not in use: `lsof -nP -iTCP:3307 -sTCP:LISTEN`
+- `.env` changes to `MYSQL_*` only take effect on a fresh volume: MySQL keeps the passwords it
+  was first created with. Reset with `docker compose down -v`, then `docker compose up -d`.
+
+### "Cannot connect to the Docker daemon"
+Docker isn't running. Start Docker Desktop, or run `colima start` if you use Colima.
+
+### MySQL container exits on first start
+If the logs (`docker compose logs mysql`) show *"Can't initialize batch_readline - may be the
+input source is a directory"*, `init.sql` is a directory instead of a file. Docker creates a
+directory when the file is missing. Fix it with `rm -r init.sql && git checkout init.sql`.
 
 ### Password Special Characters
 The application handles special characters in database passwords by URL encoding them automatically.

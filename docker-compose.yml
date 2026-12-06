@@ -13,7 +13,8 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # Optional: Initial SQL script
-    command: --default-authentication-plugin=mysql_native_password
+    # MySQL 8.4 removed --default-authentication-plugin; keep accounts created under 8.0 (mysql_native_password) working
+    command: --mysql-native-password=ON
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s

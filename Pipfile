@@ -14,7 +14,7 @@ pydantic-settings = ">=2.0.0"
 
 # MySQL driver (choose one)
 pymysql = ">=1.1.0"
-cryptography = ">=41.0.0"  # Required for pymysql
+cryptography = ">=51.0.0"  # Required for pymysql
 
 # Alternative MySQL driver (faster, but requires compilation)
 # mysqlclient = ">=2.2.0"

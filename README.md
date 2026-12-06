@@ -21,7 +21,7 @@ This project showcases a complete CRUD application with user management and item
 - Database connection pooling and health checks
 - Automatic API documentation (Swagger UI)
 - Environment-based configuration
-- Database schema auto-creation on startup
+- Database migrations (Alembic) applied automatically on startup
 
 ## Tech Stack
 
@@ -44,10 +44,14 @@ This project showcases a complete CRUD application with user management and item
 ├── crud.py            # Database operations (Create, Read, Update, Delete)
 ├── database.py        # Database connection and session management
 ├── config.py          # Application settings and configuration
+├── migrations.py      # Applies Alembic migrations at app startup
 ├── docker-compose.yml # Docker services (MySQL, phpMyAdmin)
 ├── .env               # Environment variables
 ├── Pipfile            # Python dependencies
-└── alembic/           # Database migration scripts
+├── alembic.ini        # Alembic configuration (no credentials; URL comes from .env)
+└── alembic/
+    ├── env.py         # Connects Alembic to the app's models and database
+    └── versions/      # Migration scripts, one per schema change
 ```
 
 ## Getting Started
@@ -160,12 +164,24 @@ curl http://localhost:8000/users/
 Access phpMyAdmin at `http://localhost:8080` for visual database management.
 
 ### Database Migrations
+The schema is managed by [Alembic](https://alembic.sqlalchemy.org/). The app runs
+`alembic upgrade head` when it starts, so a fresh database gets its tables automatically and
+an existing one is brought up to date. A database whose tables were created before migrations
+existed (by older versions of this app) is detected and marked as being at the first migration.
+
+To change the schema, edit `models.py`, then generate and review a migration:
 ```bash
-# Create a new migration
+# Create a new migration from the changes in models.py (review the file it writes!)
 pipenv run alembic revision --autogenerate -m "description"
 
-# Apply migrations
+# Apply migrations without starting the app
 pipenv run migrate
+
+# Other useful commands
+pipenv run alembic current      # which migration the database is at
+pipenv run alembic history      # list all migrations
+pipenv run alembic check        # fail if models.py has changes with no migration
+pipenv run alembic downgrade -1 # undo the last migration
 ```
 
 ## Development Scripts
